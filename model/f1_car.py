@@ -3,9 +3,9 @@ from model.car import Car
 
 class FormulaCar(Car):
 
-    ACCELERATION = 0.3
-    BRAKING = 0.2
-    ROTATION = 2
+    ACCELERATION = 0.22
+    BRAKING = 0.12
+    ROTATION = 1.8
 
     def build_sprite(self):
 

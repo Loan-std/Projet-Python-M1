@@ -117,8 +117,6 @@ class GameController:
             car.turn_left()
         elif player_input['turn_right']:
             car.turn_right()
-        else:
-            car.reset_steering()
 
     def render(self) -> None:
         """Dessine le rendu graphique à l'écran."""

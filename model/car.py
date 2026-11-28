@@ -15,7 +15,6 @@ class Car(ABC):
     ACCELERATION = 0.2
     BRAKING = 0.1
     ROTATION = 3
-    DRIFT_DELAY = 30
 
     def __init__(self, start_col, start_row):
 
@@ -24,13 +23,13 @@ class Car(ABC):
         self.vx = 0.0
         self.vy = 0.0
         self.angle = 0.0
-        self.drifting = False
-        self.left_steer_time = 0
-        self.right_steer_time = 0
+        self.slip = 0.0
         self.current_grip = 1
         self.current_drift_speed = 10
         self.current_steering = 1
         self.current_speed_multiplier = 1
+        self.drift_angle = 0.0
+        self.drift_velocity = 0.0
         self.sprite = self.build_sprite()
 
     def accelerate(self) -> None:
@@ -53,12 +52,8 @@ class Car(ABC):
         """
         speed = math.hypot(self.vx, self.vy)
 
-        if speed < 1:
-            self.reset_steering()
+        if speed < 0.5:
             return
-            
-        self.left_steer_time = 0
-        self.right_steer_time += 1
 
         rotation = (
             self.ROTATION
@@ -68,20 +63,13 @@ class Car(ABC):
         )
 
         self.angle += rotation
-
-        if (speed > self.current_drift_speed and self.right_steer_time >= self.DRIFT_DELAY and not self.drifting):
-            self.drifting = True
             
 
     def turn_left(self) -> None:
         speed = math.hypot(self.vx, self.vy)
 
-        if speed < 1:
-            self.reset_steering()
+        if speed < 0.5:
             return
-
-        self.left_steer_time += 1
-        self.right_steer_time = 0
 
         rotation = (
             self.ROTATION
@@ -89,10 +77,8 @@ class Car(ABC):
             * (speed / (speed + 1))
             / (1 + speed * 0.05)
         )
-        self.angle -= rotation
 
-        if (speed > self.current_drift_speed and self.left_steer_time >= self.DRIFT_DELAY and not self.drifting):
-            self.drifting = True
+        self.angle -= rotation
 
     def update_surface(self, tile):
 
@@ -101,49 +87,32 @@ class Car(ABC):
         self.current_speed_multiplier = tile.SPEED_MULTIPLIER
         self.current_steering = tile.STEERING
 
-    def reset_steering(self):
+    def apply_grip(self):
 
-        self.left_steer_time = 0
-        self.right_steer_time = 0
+        speed = math.hypot(self.vx, self.vy)
 
-    def apply_grip(self) -> None:
+        if speed < 0.01:
+            return
 
-        radians = math.radians(self.angle)
-
-        forward_x = -math.sin(radians)
-        forward_y = math.cos(radians)
-
-        right_x = math.cos(radians)
-        right_y = math.sin(radians)
-
-        # vitesse dans l'axe de la voiture
-        forward_speed = (
-            self.vx * forward_x +
-            self.vy * forward_y
+        # direction réelle de déplacement
+        velocity_angle = math.degrees(
+            math.atan2(self.vx, -self.vy)
         )
 
-        # vitesse latérale
-        lateral_speed = (
-            self.vx * right_x +
-            self.vy * right_y
-        )
+        # différence entre la voiture et la vitesse
+        slip_angle = (velocity_angle - self.angle + 180) % 360 - 180
 
-        grip = self.current_grip
+        self.slip = slip_angle
 
-        if self.drifting:
-            grip *= 0.1
+        # plus on a d'adhérence, plus la vitesse se réaligne vite
+        correction = self.current_grip * 0.06
 
-        lateral_speed *= (1 - grip)
+        velocity_angle -= slip_angle * correction
 
-        self.vx = (
-            forward_x * forward_speed +
-            right_x * lateral_speed
-        )
+        radians = math.radians(velocity_angle)
 
-        self.vy = (
-            forward_y * forward_speed +
-            right_y * lateral_speed
-        )
+        self.vx = math.sin(radians) * speed
+        self.vy = -math.cos(radians) * speed
 
     def update_position(self) -> None:
         """Mets à jour la position de la voiture en prenant en compte le frottement de l'air.
@@ -155,12 +124,6 @@ class Car(ABC):
 
         self.x += self.vx
         self.y += self.vy
-
-        speed = math.hypot(self.vx, self.vy)
-
-        if speed < self.current_drift_speed * 0.5:
-            self.drifting = False
-            self.reset_steering()
 
     def build_sprite(self) -> pygame.Surface:
         surf = pygame.Surface((CAR_WIDTH, CAR_HEIGHT), pygame.SRCALPHA)

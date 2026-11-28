@@ -18,7 +18,7 @@ class GameModel:
         self.car_p1: FormulaCar | None = None
         self.car_p2: Kart | None = None
         self.selected_circuit = 0
-        self.available_circuits = ["Formule 1", "Hivernale"]
+        self.available_circuits = ["Prairie", "Hivernale"]
 
     def load_circuit(self, circuit_id: int) -> None:
 
@@ -108,7 +108,6 @@ class GameModel:
                 car.vx = 0.0
                 car.vy = 0.0
                 car.drifting = False
-                car.reset_steering()
 
                 continue
 
