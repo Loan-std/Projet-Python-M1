@@ -63,21 +63,47 @@ class GameView:
                 self.screen.blit(
                     sprite, (col_idx * TILE_SIZE, row_idx * TILE_SIZE))
 
-        # Dessine les blocs de boost sur le circuit
-        for col, row in model.boost_positions:
-            boost_rect = pygame.Rect(
-                col * TILE_SIZE,
-                row * TILE_SIZE,
-                TILE_SIZE,
-                TILE_SIZE,
-            )
-            pygame.draw.rect(self.screen, COLOR_ACCENT, boost_rect, 2)
+        # Angles de rotation de l'image initialement orientée vers la droite.
+        rotations = {
+            "right": 0,
+            "down": -90,
+            "left": 180,
+            "up": 90,
+        }
 
-            boost_text = self.font.render("B", True, COLOR_ACCENT)
-            self.screen.blit(
-                boost_text,
-                boost_text.get_rect(center=boost_rect.center),
+        # Dessine les chevrons dans le sens de circulation du circuit.
+        for col, row in model.boost_positions:
+            arrow_surface = pygame.Surface(
+                (TILE_SIZE, TILE_SIZE),
+                pygame.SRCALPHA,
             )
+
+            for offset in (0.25, 0.55):
+                points = [
+                    (TILE_SIZE * offset, TILE_SIZE * 0.25),
+                    (TILE_SIZE * (offset + 0.2), TILE_SIZE * 0.5),
+                    (TILE_SIZE * offset, TILE_SIZE * 0.75),
+                ]
+                pygame.draw.lines(
+                    arrow_surface,
+                    COLOR_ACCENT,
+                    False,
+                    points,
+                    3,
+                )
+
+            direction = model.boost_directions[(col, row)]
+            rotated_arrow = pygame.transform.rotate(
+                arrow_surface,
+                rotations[direction],
+            )
+            arrow_rect = rotated_arrow.get_rect(
+                center=(
+                    col * TILE_SIZE + TILE_SIZE // 2,
+                    row * TILE_SIZE + TILE_SIZE // 2,
+                )
+            )
+            self.screen.blit(rotated_arrow, arrow_rect)
 
        # Dessine le damier sur toute la ligne de départ et d'arrivée.
         for col, row in model.finish_line:

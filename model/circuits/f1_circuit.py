@@ -32,7 +32,23 @@ class F1Circuit(CircuitTemplate):
     )
     CHECKPOINT_LINE_ANGLES = (180.0, 180.0)
     REQUIRED_LAPS = 3
-    BOOST_POSITIONS = ((15, 2),)
+    BOOST_POSITIONS = (
+        (16, 2), (16, 4),
+        (27, 8), (29, 8),
+        (19, 10), (19, 12),
+        (2, 16), (4, 16),
+    )
+    # Sens de circulation indiqué par les chevrons.
+    BOOST_DIRECTIONS = {
+        (16, 2): "right",
+        (16, 4): "right",
+        (27, 8): "down",
+        (29, 8): "down",
+        (19, 10): "left",
+        (19, 12): "left",
+        (2, 16): "up",
+        (4, 16): "up",
+    }
 
     @property
     def layout(self):

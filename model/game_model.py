@@ -34,6 +34,7 @@ class GameModel:
         self.checkpoint_positions = getattr(template, "CHECKPOINT_POSITIONS", ())
         self.checkpoint_angles = getattr(template, "CHECKPOINT_ANGLES", {})
         self.boost_positions = getattr(template, "BOOST_POSITIONS", ())
+        self.boost_directions = template.BOOST_DIRECTIONS
         self.checkpoint_lines = template.CHECKPOINT_LINES
         self.checkpoint_line_angles = template.CHECKPOINT_LINE_ANGLES
         self.visited_checkpoints: set[int] = set()

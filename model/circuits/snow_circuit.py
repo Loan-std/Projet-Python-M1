@@ -30,7 +30,22 @@ class SnowCircuit(CircuitTemplate):
     )
     CHECKPOINT_LINE_ANGLES = (180.0, 0.0)
     REQUIRED_LAPS = 3
-    BOOST_POSITIONS = ((15, 1),)
+    BOOST_POSITIONS = (
+        (16, 2), (16, 4),
+        (27, 8), (29, 8),
+        (24, 19), (24, 21),
+        (7, 10), (7, 12),
+    )
+    BOOST_DIRECTIONS = {
+        (16, 2): "right",
+        (16, 4): "right",
+        (27, 8): "down",
+        (29, 8): "down",
+        (24, 19): "left",
+        (24, 21): "left",
+        (7, 10): "left",
+        (7, 12): "left",
+    }
 
     @property
     def layout(self):
