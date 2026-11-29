@@ -37,13 +37,16 @@ class GameModel:
         self.boost_directions = template.BOOST_DIRECTIONS
         self.checkpoint_lines = template.CHECKPOINT_LINES
         self.checkpoint_line_angles = template.CHECKPOINT_LINE_ANGLES
-        self.visited_checkpoints: set[int] = set()
+        self.visited_checkpoints_p1: set[int] = set()
+        self.visited_checkpoints_p2: set[int] = set()
         self.finish_position = getattr(template, "FINISH_POSITION", None)
         self.finish_line = template.FINISH_LINE
         self.required_laps = getattr(template, "REQUIRED_LAPS", 3)
-        self.completed_laps = 0
+        # Chaque joueur possède son compteur et son état de passage.
+        self.completed_laps = {1: 0, 2: 0}
+        self.was_on_finish = {1: False, 2: False}
+        self.winners = []
         self.race_finished = False
-        self.was_on_finish = False
         self.start_angle = getattr(template, "START_ANGLE", 0.0)
         self.spawn_car(template.START_POSITIONS[0], template.START_POSITIONS[1])
 
@@ -76,7 +79,10 @@ class GameModel:
         if self.race_finished:
             return
 
-        for car, respawn_attr in ((self.car_p1, "respawn_p1"), (self.car_p2, "respawn_p2")):
+        for car, respawn_attr, visited_checkpoints in (
+            (self.car_p1, "respawn_p1", self.visited_checkpoints_p1),
+            (self.car_p2, "respawn_p2", self.visited_checkpoints_p2),
+        ):
 
             if car is None:
                 continue
@@ -117,7 +123,7 @@ class GameModel:
 
             for checkpoint_id, line in enumerate(self.checkpoint_lines):
                 if position in line:
-                    self.visited_checkpoints.add(checkpoint_id)
+                    visited_checkpoints.add(checkpoint_id)
                     col, row = line[len(line) // 2]
                     setattr(self, respawn_attr,(col * TILE_SIZE + TILE_SIZE // 2, row * TILE_SIZE + TILE_SIZE // 2, self.checkpoint_line_angles[checkpoint_id]))
 
@@ -126,36 +132,36 @@ class GameModel:
                 for _ in range(4):
                     car.accelerate()
 
-        # Gestion arrivée (joueur 1 uniquement pour l'instant)
-        if self.car_p1 is None:
-            return
+        # Vérifie séparément le passage sur la ligne pour chaque joueur.
+        for player_id, car, visited_checkpoints in (
+            (1, self.car_p1, self.visited_checkpoints_p1),
+            (2, self.car_p2, self.visited_checkpoints_p2),
+        ):
+            if car is None:
+                continue
 
-        current_tile = self.circuit.get_tile_at_pixel(
-            self.car_p1.x,
-            self.car_p1.y
-        )
+            current_tile = self.circuit.get_tile_at_pixel(car.x, car.y)
+            on_finish = (
+                current_tile is not None
+                and (current_tile.col, current_tile.row) in self.finish_line
+            )
 
-        if current_tile is None:
-            return
+            # Compte un seul tour lors de l'entrée sur la ligne.
+            if on_finish and not self.was_on_finish[player_id]:
+                if len(visited_checkpoints) == len(self.checkpoint_lines):
+                    self.completed_laps[player_id] += 1
+                    visited_checkpoints.clear()
 
-        on_finish = (
-            (current_tile.col, current_tile.row) in self.finish_line
-        )
+                    if self.completed_laps[player_id] >= self.required_laps:
+                        self.winners.append(player_id)
 
-        if on_finish and not self.was_on_finish:
+            self.was_on_finish[player_id] = on_finish
 
-            if len(self.visited_checkpoints) == len(self.checkpoint_lines):
-                self.completed_laps += 1
-                self.visited_checkpoints.clear()
+        # Termine la course après avoir vérifié les deux joueurs.
+        if self.winners:
+            self.race_finished = True
 
-                if self.completed_laps >= self.required_laps:
-                    self.race_finished = True
-
-                    self.car_p1.vx = 0.0
-                    self.car_p1.vy = 0.0
-
-                    if self.car_p2:
-                        self.car_p2.vx = 0.0
-                        self.car_p2.vy = 0.0
-
-        self.was_on_finish = on_finish
+            for car in (self.car_p1, self.car_p2):
+                if car is not None:
+                    car.vx = 0.0
+                    car.vy = 0.0
