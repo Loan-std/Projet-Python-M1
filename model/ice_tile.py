@@ -22,18 +22,18 @@ class IceTile(Tile):
         # Reflets
         pygame.draw.line(
             surface,
-            (255, 255, 255),
-            (0, 6),
-            (tile_size, 12),
-            2
+            (240, 250, 255),
+            (round(tile_size * 0.28), round(tile_size * 0.58)),
+            (round(tile_size * 0.58), round(tile_size * 0.28)),
+            2,
         )
 
         pygame.draw.line(
             surface,
             (220, 240, 255),
-            (5, tile_size - 10),
-            (tile_size - 5, tile_size - 4),
-            1
+            (round(tile_size * 0.42), round(tile_size * 0.72)),
+            (round(tile_size * 0.72), round(tile_size * 0.42)),
+            2,
         )
 
         line_color = tuple(min(255, value + 10) for value in self.COLOR)

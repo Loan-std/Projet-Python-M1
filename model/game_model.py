@@ -123,7 +123,8 @@ class GameModel:
 
             # Boost
             if (current_tile.col, current_tile.row) in self.boost_positions:
-                car.accelerate()
+                for _ in range(4):
+                    car.accelerate()
 
         # Gestion arrivée (joueur 1 uniquement pour l'instant)
         if self.car_p1 is None:

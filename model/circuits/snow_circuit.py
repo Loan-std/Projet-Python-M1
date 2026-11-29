@@ -30,22 +30,13 @@ class SnowCircuit(CircuitTemplate):
     )
     CHECKPOINT_LINE_ANGLES = (180.0, 0.0)
     REQUIRED_LAPS = 3
-    BOOST_POSITIONS = (
-        (16, 2), (16, 4),
-        (27, 8), (29, 8),
-        (24, 19), (24, 21),
-        (7, 10), (7, 12),
-    )
     BOOST_DIRECTIONS = {
-        (16, 2): "right",
-        (16, 4): "right",
-        (27, 8): "down",
-        (29, 8): "down",
-        (24, 19): "left",
-        (24, 21): "left",
-        (7, 10): "left",
-        (7, 12): "left",
+        **{(16, row): "right" for row in range(1, 6)},
+        **{(col, 8): "down" for col in range(26, 31)},
+        **{(24, row): "left" for row in range(18, 23)},
+        **{(7, row): "left" for row in range(9, 14)},
     }
+    BOOST_POSITIONS = tuple(BOOST_DIRECTIONS)
 
     @property
     def layout(self):
