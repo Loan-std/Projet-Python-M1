@@ -12,6 +12,7 @@ class GameView:
     def __init__(self, screen: pygame.Surface):
         self.screen = screen
         self.font = pygame.font.SysFont("Arial", 24)
+        self.police_grand = pygame.font.SysFont("Arial", 48, bold = True) #https://www.pygame.org/docs/ref/font.html#pygame.font.init, bold = gras, créer la police une seul fois au démarage
 
     def draw(self, model: GameModel) -> None:
         """Dessine sur l'écran en fonction de l'état du jeu.
@@ -46,6 +47,46 @@ class GameView:
             text_surf = self.font.render(
                 label, True, COLOR_ACCENT if i == 0 else COLOR_TEXT)
             self.screen.blit(text_surf, text_surf.get_rect(center=rect.center))
+
+    def _draw_ecran_fin(self, model: GameModel) -> None:
+        """Affiche l'écran de fin par dessus la course"""
+        #Ajout d'un voile noir un peu transparent sur tout l'écran
+        voile = pygame.Surface((WINDOW_WIDTH, WINDOW_HEIGHT), pygame.SRCALPHA) #https://www.pygame.org/docs/ref/surface.html, surface = une image sur laquelle on peut dessiner
+        voile.fill((0,0,0,160)) #rouge, vert, bleu = 0 donc noir dernier numéro = opacité
+        self.screen.blit(voile,(0,0)) #ajout d'un voile sur la fenetre, 0,0 = en haut à gauche (origine)
+        #Ajout d'un panneau d'affichage au centre
+        largeur = 480 #largeur de la panneau
+        hauteur = 240 #hauteur de la panneau
+        x = (WINDOW_WIDTH - largeur) // 2 #bord gauche
+        y = (WINDOW_HEIGHT - hauteur) //2 #bord haut
+        panneau = pygame.Rect(x,y,largeur,hauteur) #https://www.pygame.org/docs/ref/rect.html, x= bord gauche, y =bord haut, largeur et hauteur, rect = une zone
+        pygame.draw.rect(self.screen, COLOR_PANEL, panneau, border_radius = 12) #https://www.pygame.org/docs/ref/draw.html#pygame.draw.rect, dessine un rectangle dans la fenetre, couleur, dans la zone panneau, bord arrondi
+        pygame.draw.rect(self.screen, COLOR_PANEL_BORDER, panneau,2, border_radius=12) #pour créer une bordure
+        centre_x = WINDOW_WIDTH //2 #centre
+
+        #Ajout résultat 
+        if len(model.winners) == 1:
+            resultat = f"Joueur {model.winners[0]} gagne !"
+        else:
+            resultat = "Égalité !"
+        titre = self.police_grand.render(resultat, True,COLOR_ACCENT) #.render = renvoie une surface avec le texte dessiner, True lisse les bords
+        rect_titre = titre.get_rect() #creer un rectangle de la même taille que l'image
+        rect_titre.center = (centre_x, y + 60) #on déplace le rectangle créer
+        self.screen.blit(titre, rect_titre) #on colle l'image du texte à l'endroit à l'endroit du rectangle qu'on vient de déplacer
+        #Tours de chaque joueur
+        texte_j1 = f"J1 : {model.completed_laps[1]}/{model.required_laps} tours"
+        texte_j2 = f"J2 : {model.completed_laps[2]}/{model.required_laps} tours"
+        tours = self.font.render(texte_j1 + "       " + texte_j2, True, COLOR_TEXT) #render pour encore transformer en image
+        rect_tours = tours.get_rect() #creer un rectangle de la même taille que l'image
+        rect_tours.center = (centre_x, y + 130) #on déplace le rectangle créer
+        self.screen.blit(tours, rect_tours) #on colle l'image
+        #consignes
+        consignes = self.font.render("Entrée : rejouer      Échap : menu",True, COLOR_TEXT) #pareil qu'avant
+        rect_consignes = consignes.get_rect()
+        rect_consignes.center = (centre_x, y +195) 
+        self.screen.blit(consignes, rect_consignes) #pareil qu'avant
+        
+
 
     def _draw_racing(self, model: GameModel) -> None:
         """Dessine le circuit du jeu.
@@ -178,7 +219,7 @@ class GameView:
             finish_rect = finish_text.get_rect(
                 center=(WINDOW_WIDTH // 2, WINDOW_HEIGHT // 2)
             )
-            self.screen.blit(finish_text, finish_rect)
+            self._draw_ecran_fin(model)#appel de la nouvelle méthode pour écran de fin de course
 
 
     def _draw_circuit_select(self, model: GameModel) -> None:
