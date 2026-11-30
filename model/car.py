@@ -1,12 +1,10 @@
 import pygame
 import math
+from abc import ABC
 from constants import (
     AIR_FRICTION, CAR_WIDTH, CAR_HEIGHT, TILE_SIZE
 )
 
-from abc import ABC
-import pygame
-import math
 
 class Car(ABC):
     """Décrit le comportement d'une voiture. Pour pouvoir gérer le dérapage, on sépare la vitesse sur x et y.
@@ -15,6 +13,12 @@ class Car(ABC):
     ACCELERATION = 0.2
     BRAKING = 0.1
     ROTATION = 3
+    MAX_REVERSE_SPEED = 3   # vitesse max en marche arrière
+
+    # Réglages du drift
+    DRIFT_SLIDE = 0.85      # part de la rotation que la vitesse ne suit pas
+    DRIFT_RECOVERY = 0.025  # retour vers l'axe de la voiture (faible = drift long)
+    MAX_DRIFT_ANGLE = 70    # angle max de dérapage sur terrain normal
 
     def __init__(self, start_col, start_row):
 
@@ -23,13 +27,11 @@ class Car(ABC):
         self.vx = 0.0
         self.vy = 0.0
         self.angle = 0.0
-        self.slip = 0.0
+        self.drift_angle = 0.0
         self.current_grip = 1
         self.current_drift_speed = 10
         self.current_steering = 1
         self.current_speed_multiplier = 1
-        self.drift_angle = 0.0
-        self.drift_velocity = 0.0
         self.sprite = self.build_sprite()
 
     def accelerate(self) -> None:
@@ -41,13 +43,26 @@ class Car(ABC):
         self.vy -= math.cos(radians) * self.ACCELERATION
 
     def brake(self) -> None:
+        if self.forward_speed() <= -self.MAX_REVERSE_SPEED:
+            return
+
         radians = math.radians(self.angle)
         braking = self.BRAKING * max(0.3, self.current_grip)
 
         self.vx -= math.sin(radians) * braking
         self.vy += math.cos(radians) * braking
 
-    def turn_right(self) -> None :
+    def forward_speed(self) -> float:
+        """Vitesse le long de la voiture (négative en marche arrière).
+        """
+        radians = math.radians(self.angle)
+        return self.vx * math.sin(radians) - self.vy * math.cos(radians)
+
+    @property
+    def is_drifting(self) -> bool:
+        return abs(self.drift_angle) > 8
+
+    def turn_right(self) -> None:
         """Calcul la vitesse réelle de la voiture pour pouvoir tourner lorsque la voiture est en marche.
         """
         speed = math.hypot(self.vx, self.vy)
@@ -55,15 +70,18 @@ class Car(ABC):
         if speed < 0.5:
             return
 
-        rotation = (
-            self.ROTATION
-            * self.current_steering
-            * (speed / (speed + 1))
-            / (1 + speed * 0.05)
-        )
+        rotation = (self.ROTATION * self.current_steering * (speed / (speed + 1)) / (1 + speed * 0.05))
+
+        # marche arrière : braquage inversé, pas de drift
+        if self.forward_speed() < 0:
+            self.angle -= rotation
+            return
 
         self.angle += rotation
-            
+
+        # en drift, la vitesse ne suit qu'en partie la rotation : l'arrière part
+        if speed > self.current_drift_speed:
+            self.drift_angle -= rotation * self.DRIFT_SLIDE
 
     def turn_left(self) -> None:
         speed = math.hypot(self.vx, self.vy)
@@ -71,14 +89,16 @@ class Car(ABC):
         if speed < 0.5:
             return
 
-        rotation = (
-            self.ROTATION
-            * self.current_steering
-            * (speed / (speed + 1))
-            / (1 + speed * 0.05)
-        )
+        rotation = (self.ROTATION * self.current_steering * (speed / (speed + 1)) / (1 + speed * 0.05))
+
+        if self.forward_speed() < 0:
+            self.angle += rotation
+            return
 
         self.angle -= rotation
+
+        if speed > self.current_drift_speed:
+            self.drift_angle += rotation * self.DRIFT_SLIDE
 
     def update_surface(self, tile):
 
@@ -88,29 +108,32 @@ class Car(ABC):
         self.current_steering = tile.STEERING
 
     def apply_grip(self):
-
         speed = math.hypot(self.vx, self.vy)
+        forward = self.forward_speed()
 
-        if speed < 0.01:
+        # marche arrière : on recule droit devant/derrière la voiture, sans drift
+        if forward < 0:
+            radians = math.radians(self.angle)
+            self.drift_angle = 0.0
+            self.vx = math.sin(radians) * forward
+            self.vy = -math.cos(radians) * forward
             return
 
-        # direction réelle de déplacement
-        velocity_angle = math.degrees(
-            math.atan2(self.vx, -self.vy)
-        )
+        grip = min(self.current_grip, 1)
 
-        # différence entre la voiture et la vitesse
-        slip_angle = (velocity_angle - self.angle + 180) % 360 - 180
+        if speed > self.current_drift_speed:
+            # drift : retour lent vers l'axe de la voiture (plus lent si peu de traction)
+            self.drift_angle *= 1 - self.DRIFT_RECOVERY * max(0.4, grip)
+        else:
+            # sous drift_speed : l'adhérence revient vite
+            self.drift_angle *= 1 - grip * 0.3
 
-        self.slip = slip_angle
+        # moins de traction = angle de dérapage plus grand
+        limit = min(80, self.MAX_DRIFT_ANGLE * (2 - grip))
+        self.drift_angle = max(-limit, min(limit, self.drift_angle))
 
-        # plus on a d'adhérence, plus la vitesse se réaligne vite
-        correction = self.current_grip * 0.06
-
-        velocity_angle -= slip_angle * correction
-
-        radians = math.radians(velocity_angle)
-
+        # la voiture va dans la direction angle + drift_angle
+        radians = math.radians(self.angle + self.drift_angle)
         self.vx = math.sin(radians) * speed
         self.vy = -math.cos(radians) * speed
 

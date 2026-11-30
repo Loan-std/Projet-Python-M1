@@ -15,7 +15,7 @@ class Tile(ABC):
 
     COLOR = (0, 0, 0)
     TRACTION = 1.0
-    DRIFT_SPEED = 7
+    DRIFT_SPEED = 6
     SPEED_MULTIPLIER = 1.0
     STEERING = 1
 
