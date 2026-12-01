@@ -3,13 +3,25 @@ from model.car import Car
 
 
 class Kart(Car):
+    """Voiture style Kart. Elle accélère moint vite mais braque plus facilement et est donc plus maniable.
+    
+    Args:
+        Car (Car): Reprend les comportements de base d'une voiture
+    
+    Returns:
+        pygame.Surface: Retourne le sprite de la voiture.
+    """
 
     ACCELERATION = 0.18
     BRAKING = 0.17
     ROTATION = 2.5
 
-    def build_sprite(self):
+    def build_sprite(self) -> pygame.Surface:
+        """Construit le visuel de la voiture.
 
+        Returns:
+            pygame.Surface: Retourne le sprite de la voiture.
+        """
         surf = pygame.Surface((32, 48), pygame.SRCALPHA)
 
         red = (220, 40, 40)
