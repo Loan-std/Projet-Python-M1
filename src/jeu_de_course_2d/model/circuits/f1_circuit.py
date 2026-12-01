@@ -1,9 +1,9 @@
 from model.circuits.circuit_template import CircuitTemplate
-from model.road_tile import RoadTile
-from model.grass_tile import GrassTile
-from model.dirt_tile import DirtTile
-from model.void_tile import VoidTile
-from model.ice_tile import IceTile
+from model.textures.road_tile import RoadTile
+from model.textures.grass_tile import GrassTile
+from model.textures.dirt_tile import DirtTile
+from model.textures.void_tile import VoidTile
+from model.textures.ice_tile import IceTile
 
 
 class F1Circuit(CircuitTemplate):

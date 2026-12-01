@@ -1,5 +1,5 @@
 import pygame
-from model.car import Car
+from model.voitures.car import Car
 
 class FormulaCar(Car):
     """Voiture style Formule 1. Elle accélère vite mais braque plus difficilement et est donc pas très maniable.

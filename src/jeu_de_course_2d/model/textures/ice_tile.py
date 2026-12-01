@@ -1,6 +1,6 @@
 import pygame
 from constants import TILE_SIZE
-from model.tile import Tile
+from model.textures.tile import Tile
 
 
 class IceTile(Tile):

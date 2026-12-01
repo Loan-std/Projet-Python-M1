@@ -1,9 +1,10 @@
 from model.circuits.circuit_template import CircuitTemplate
-from model.road_tile import RoadTile
-from model.snow_tile import SnowTile
-from model.ice_tile import IceTile
-from model.grass_tile import GrassTile
-from model.void_tile import VoidTile
+from model.textures.road_tile import RoadTile
+from model.textures.snow_tile import SnowTile
+from model.textures.ice_tile import IceTile
+from model.textures.grass_tile import GrassTile
+from model.textures.void_tile import VoidTile
+
 
 class SnowCircuit(CircuitTemplate):
     """

@@ -1,11 +1,11 @@
 from constants import GameState, GRID_ROWS, GRID_COLS, TILE_SIZE
-from model.f1_car import FormulaCar
+from model.voitures.f1_car import FormulaCar
 from model.circuit import Circuit
-from model.kart_car import Kart
+from model.voitures.kart_car import Kart
 from model.circuits.f1_circuit import F1Circuit
 from model.circuits.snow_circuit import SnowCircuit
 
-from model.void_tile import VoidTile
+from model.textures.void_tile import VoidTile
 
 
 class GameModel:

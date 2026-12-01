@@ -1,5 +1,5 @@
 import pygame
-from model.car import Car
+from model.voitures.car import Car
 
 
 class Kart(Car):

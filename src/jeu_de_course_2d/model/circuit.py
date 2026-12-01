@@ -1,4 +1,4 @@
-from model.road_tile import RoadTile
+from model.textures.road_tile import RoadTile
 from constants import TILE_SIZE
 
 

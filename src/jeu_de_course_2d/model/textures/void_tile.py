@@ -1,4 +1,4 @@
-from model.tile import Tile
+from model.textures.tile import Tile
 
 
 class VoidTile(Tile):
