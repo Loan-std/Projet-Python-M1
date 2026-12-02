@@ -4,6 +4,7 @@ from model.circuit import Circuit
 from model.voitures.kart_car import Kart
 from model.circuits.f1_circuit import F1Circuit
 from model.circuits.snow_circuit import SnowCircuit
+from model.effets.effet import Effet
 
 from model.textures.void_tile import VoidTile
 
@@ -50,6 +51,7 @@ class GameModel:
         self.start_angle = getattr(template, "START_ANGLE", 0.0)
         self.start_positions = template.START_POSITIONS
         self.spawn_car(template.START_POSITIONS[0], template.START_POSITIONS[1])
+        self.effets_actifs = {1: [], 2:[]} #dictio avec clé = numéro joueur et valeur = effets en cours
 
     def spawn_car(self, start_position_p1: tuple[int, int], start_position_p2: tuple[int, int]) -> None:
         col_p1, row_p1 = start_position_p1
@@ -70,7 +72,29 @@ class GameModel:
             self.car_p2.y,
             self.start_angle
         )
+############################################################################################
+    def ajouter_effet(self, joueur: int, effet: Effet) -> None:
+        """Donne un effet à un joueur (1 ou 2)"""
+        if joueur ==1:
+            car = self.car_p1
+        else:
+            car = self.car_p2
+        effet.debut(car)
+        self.effets_actifs[joueur].append(effet)
 
+    def appliquer_effet(self, joueur:int, car) -> None:
+        """Fait agir les effet d'un joueur pendant une image et retire les terminés"""
+        encore_actifs = []
+
+        for effet in self.effets_actifs[joueur]:
+            effet.maj(car)
+            effet.tic()
+            if effet.est_fini():
+                effet.fin(car)
+            else:
+                encore_actifs.append(effet)
+        self.effets_actifs[joueur] = encore_actifs
+######################################################################################################
     def update(self) -> None:
         """Met à jour les objets du jeu."""
 
@@ -80,9 +104,9 @@ class GameModel:
         if self.race_finished:
             return
 
-        for car, respawn_attr, visited_checkpoints in (
-            (self.car_p1, "respawn_p1", self.visited_checkpoints_p1),
-            (self.car_p2, "respawn_p2", self.visited_checkpoints_p2),
+        for player_id, car, respawn_attr, visited_checkpoints in (
+            (1, self.car_p1, "respawn_p1", self.visited_checkpoints_p1),
+            (2, self.car_p2, "respawn_p2", self.visited_checkpoints_p2),
         ):
 
             if car is None:
@@ -96,6 +120,8 @@ class GameModel:
 
             if current_tile is not None:
                 car.update_surface(current_tile)
+            #Effets actifs :
+            self.appliquer_effet(player_id, car)
 
             # Déplacement
             car.update_position()
