@@ -54,7 +54,7 @@ class GameController:
         elif state == GameState.CIRCUIT_SELECT: #soit sélection circuit
             self.handle_circuit_select_key(key)
         elif state == GameState.RACING:  #soit en course
-            self.handle_circuit_select_key(key)
+            self.handle_racing_key(key)
 
     def handle_menu_key(self, key: int) -> None:
         if key == pygame.K_RETURN:
@@ -87,7 +87,7 @@ class GameController:
         """Gere les touches pendant la course et sur l'écran de fin"""
         if key == pygame.K_ESCAPE: #si touche echap
             self.model.state = GameState.MENU #change état du jeu retour menu
-        elif key == pygame.K_RETURN and self.model.race_finished: #sinon entrée et course terminer
+        elif key == pygame.K_RETURN : #sinon entrée et course terminer
             self.model.load_circuit(self.model.selected_circuit) #recharge le circuit et relance 
 
     def update(self) -> None:
