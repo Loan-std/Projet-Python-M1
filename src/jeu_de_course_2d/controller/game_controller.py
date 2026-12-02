@@ -87,8 +87,12 @@ class GameController:
         """Gere les touches pendant la course et sur l'écran de fin"""
         if key == pygame.K_ESCAPE: #si touche echap
             self.model.state = GameState.MENU #change état du jeu retour menu
-        elif key == pygame.K_RETURN : #sinon entrée et course terminer
-            self.model.load_circuit(self.model.selected_circuit) #recharge le circuit et relance 
+        elif key == pygame.K_BACKSPACE : #sinon entrée et course terminer
+            self.model.load_circuit(self.model.selected_circuit) #recharge le circuit et relance
+        elif key == pygame.K_SPACE:
+            self.model.utiliser_objet(2) #joueur 2 utilise espace
+        elif key == pygame.K_RETURN:
+            self.model.utiliser_objet(1) #joueur 1 utilise entrée
 
     def update(self) -> None:
         """Mets à jour l'écran si le jeu est en pleine course."""

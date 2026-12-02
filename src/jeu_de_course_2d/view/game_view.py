@@ -81,7 +81,7 @@ class GameView:
         rect_tours.center = (centre_x, y + 130) #on déplace le rectangle créer
         self.screen.blit(tours, rect_tours) #on colle l'image
         #consignes
-        consignes = self.font.render("Entrée : rejouer      Échap : menu",True, COLOR_TEXT) #pareil qu'avant
+        consignes = self.font.render("Retour arrière : rejouer      Échap : menu",True, COLOR_TEXT) #pareil qu'avant
         rect_consignes = consignes.get_rect()
         rect_consignes.center = (centre_x, y +195) 
         self.screen.blit(consignes, rect_consignes) #pareil qu'avant

@@ -52,6 +52,7 @@ class GameModel:
         self.start_positions = template.START_POSITIONS
         self.spawn_car(template.START_POSITIONS[0], template.START_POSITIONS[1])
         self.effets_actifs = {1: [], 2:[]} #dictio avec clé = numéro joueur et valeur = effets en cours
+        self.objet_detenu = {1: None, 2: None} #None car par défaut aucun objet détenu
 
     def spawn_car(self, start_position_p1: tuple[int, int], start_position_p2: tuple[int, int]) -> None:
         col_p1, row_p1 = start_position_p1
@@ -72,6 +73,16 @@ class GameModel:
             self.car_p2.y,
             self.start_angle
         )
+############################################################################################
+    def utiliser_objet(self, joueur:int) -> None:
+        """Le joueur utilise l'objet qu'il tient s'il en a un"""
+        if self.race_finished:
+            return
+        objet = self.objet_detenu[joueur]
+        if objet is None:
+            return
+        self.objet_detenu[joueur] = None
+        objet.utiliser(self, joueur)
 ############################################################################################
     def ajouter_effet(self, joueur: int, effet: Effet) -> None:
         """Donne un effet à un joueur (1 ou 2)"""
