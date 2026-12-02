@@ -117,6 +117,9 @@ class GameController:
             car (Class): Classe de comportement d'une voiture
             player_input (dict): Dictionnaire des inputs que doit effectuer le joueur
         """
+        tile = self.model.circuit.get_tile_at_pixel(car.x, car.y)
+        if tile is not None:
+            car.update_surface(tile)
         if player_input['accelerate']:
             car.accelerate()
         if player_input['braking']:

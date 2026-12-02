@@ -24,15 +24,17 @@ class Car(ABC):
 
         self.x = start_col * TILE_SIZE + TILE_SIZE // 2
         self.y = start_row * TILE_SIZE + TILE_SIZE // 2
-        self.vx = 0.0                       # vitesse sur x
-        self.vy = 0.0                       # vitesse sur y
-        self.angle = 0.0                    # angle de la voiture en degrés
-        self.drift_angle = 0.0              # angle utilisé pour l'effet de drift
-        self.current_grip = 1               # grip du terrain
-        self.current_drift_speed = 10       # vitesse où la voiture peu démarrer
-        self.current_steering = 1           # efficacité du dérapage
-        self.current_speed_multiplier = 1   # multiplicateur de vitesse d'un terrain
-        self.sprite = self.build_sprite()
+        self.vx = 0.0                           # vitesse sur x
+        self.vy = 0.0                           # vitesse sur y
+        self.angle = 0.0                        # angle de la voiture en degrés
+        self.drift_angle = 0.0                  # angle utilisé pour l'effet de drift
+        self.current_grip = 1                   # grip du terrain
+        self.current_acceleration_factor = 1.0  # coefficient du terrain appliqué à l'accélération
+        self.current_drift_speed = 10           # vitesse où la voiture peu démarrer
+        self.current_drift_friction = 0.0       # coefficient de frottement pendant le dérapage
+        self.current_steering = 1               # efficacité du dérapage
+        self.current_speed_multiplier = 1       # multiplicateur de vitesse d'un terrain
+        self.sprite = self.build_sprite()       # crée l'image de la voiture
 
     def accelerate(self) -> None:
         """Fait accélérer la voiture dans la direction vers laquelle elle est orientée.
@@ -40,9 +42,12 @@ class Car(ABC):
         # Conversion de l'angle en radians pour utiliser les fonctions trigonométriques.
         radians = math.radians(self.angle)
 
+        # Une faible traction réduit l'accélération disponible.
+        acceleration = self.ACCELERATION * self.current_acceleration_factor
+
         # Applique une accélération selon l'orientation de la voiture.
-        self.vx += math.sin(radians) * self.ACCELERATION
-        self.vy -= math.cos(radians) * self.ACCELERATION
+        self.vx += math.sin(radians) * acceleration
+        self.vy -= math.cos(radians) * acceleration
 
     def brake(self) -> None:
         """Fait reculer la voiture jusqu'à une vitesse maximale en marche arrière. Le freinage est influencé par l'adhérence du terrain.
@@ -123,7 +128,9 @@ class Car(ABC):
             tile (Tile): Surface situé sous la voiture
         """
         self.current_grip = tile.TRACTION
+        self.current_acceleration_factor = tile.ACCELERATION_FACTOR
         self.current_drift_speed = tile.DRIFT_SPEED
+        self.current_drift_friction = tile.DRIFT_FRICTION
         self.current_speed_multiplier = tile.SPEED_MULTIPLIER
         self.current_steering = tile.STEERING
 
@@ -161,6 +168,11 @@ class Car(ABC):
         et des autres paramètres calculés dans apply_grip.
         """
         self.apply_grip()
+
+        if self.is_drifting:
+            friction_factor = 1.0 - self.current_drift_friction
+            self.vx *= friction_factor
+            self.vy *= friction_factor
 
         self.vx *= AIR_FRICTION * self.current_speed_multiplier
         self.vy *= AIR_FRICTION * self.current_speed_multiplier

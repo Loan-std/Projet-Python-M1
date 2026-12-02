@@ -23,22 +23,22 @@ Projet dans le cadre de l'UE "Programmation objet en Python" du Master "Système
 ## Utilisation
 
 ```sh
-python main.py
+python src/jeu_de_course_2d/main.py
 ```
 
 ### Commandes des joueurs
 
-- **Joueur 1** : Kart
-  - `Z` : avancer
-  - `Q` : tourner à gauche
-  - `S` : reculer
-  - `D` : tourner à droite
-
-- **Joueur 2** : Formule 1
+- **Joueur 1** : Formule 1
   - `↑` : avancer
   - `←` : tourner à gauche
   - `↓` : reculer
   - `→` : tourner à droite
+
+- **Joueur 2** : Kart
+  - `Z` : avancer
+  - `Q` : tourner à gauche
+  - `S` : reculer
+  - `D` : tourner à droite
 
 ## Utilisation de l'intelligence artificielle
 

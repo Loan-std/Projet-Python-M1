@@ -115,7 +115,7 @@ class GameModel:
                 car.angle = respawn_angle
                 car.vx = 0.0
                 car.vy = 0.0
-                car.drifting = False
+                car.drift_angle = 0.0
 
                 continue
 

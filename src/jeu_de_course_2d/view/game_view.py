@@ -168,7 +168,10 @@ class GameView:
         # Affiche les points de passage par-dessus les terrains.
         for checkpoint_id, line in enumerate(model.checkpoint_lines):
             color = (0, 220, 255)
-            if checkpoint_id in model.visited_checkpoints_p1:
+            if (
+                checkpoint_id in model.visited_checkpoints_p1
+                or checkpoint_id in model.visited_checkpoints_p2
+            ):
                 color = (80, 255, 80)
 
             for col, row in line:
@@ -192,8 +195,10 @@ class GameView:
 
         # Affiche le nombre de tours terminés
         lap_text = self.font.render(
-            f"J1 : {model.completed_laps[1]}/{model.required_laps}    "
-            f"J2 : {model.completed_laps[2]}/{model.required_laps}",
+            f"J1 : {model.completed_laps[1]}/{model.required_laps} tours "
+            f"| C : {len(model.visited_checkpoints_p1)}/{len(model.checkpoint_lines)}"
+            f"    /    J2 : {model.completed_laps[2]}/{model.required_laps} tours "
+            f"| C : {len(model.visited_checkpoints_p2)}/{len(model.checkpoint_lines)}",
             True,
             COLOR_TEXT,
         )
