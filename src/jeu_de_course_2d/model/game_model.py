@@ -48,6 +48,7 @@ class GameModel:
         self.winners = []
         self.race_finished = False
         self.start_angle = getattr(template, "START_ANGLE", 0.0)
+        self.start_positions = template.START_POSITIONS
         self.spawn_car(template.START_POSITIONS[0], template.START_POSITIONS[1])
 
     def spawn_car(self, start_position_p1: tuple[int, int], start_position_p2: tuple[int, int]) -> None:
@@ -151,6 +152,17 @@ class GameModel:
                 if len(visited_checkpoints) == len(self.checkpoint_lines):
                     self.completed_laps[player_id] += 1
                     visited_checkpoints.clear()
+                    
+                    col, row = self.start_positions[player_id - 1]
+                    setattr(
+                        self,
+                        f"respawn_p{player_id}",
+                        (
+                            col * TILE_SIZE + TILE_SIZE // 2,
+                            row * TILE_SIZE + TILE_SIZE // 2,
+                            self.start_angle,
+                        ),
+                    )
 
                     if self.completed_laps[player_id] >= self.required_laps:
                         self.winners.append(player_id)
