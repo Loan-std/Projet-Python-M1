@@ -20,12 +20,31 @@ Projet dans le cadre de l'UE "Programmation objet en Python" du Master "Système
     pip install -r requirements.txt
     ```
 
-
 ## Utilisation
 
 ```sh
 python main.py
 ```
+
+### Commandes des joueurs
+
+- **Joueur 1** : Kart
+  - `Z` : avancer
+  - `Q` : tourner à gauche
+  - `S` : reculer
+  - `D` : tourner à droite
+
+- **Joueur 2** : Formule 1
+  - `↑` : avancer
+  - `←` : tourner à gauche
+  - `↓` : reculer
+  - `→` : tourner à droite
+
+## Utilisation de l'intelligence artificielle
+
+Certaines parties de ce projet ont bénéficié de l'utilisation d'outils de type LLM dans le cadre de l'assistance à la programmation ou à la rédaction de documentation.
+L'ensemble des choix de conception, du développement, des tests et de la validation du projet a néanmoins été réalisé et vérifié par les membres de l'équipe. Les auteurs restent entièrement responsables du contenu du code source ainsi que des documents associés.
+L'utilisation de l'IA a été effectuée comme outil d'aide à l'apprentissage et au développement, conformément aux consignes pédagogiques de la formation.
 
 ## Contributeurs et contributrices
 
