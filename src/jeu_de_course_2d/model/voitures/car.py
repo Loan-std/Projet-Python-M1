@@ -12,27 +12,32 @@ class Car(ABC):
 
     ACCELERATION = 0.2
     BRAKING = 0.1
-    ROTATION = 3            # rotation de la voiture
     MAX_REVERSE_SPEED = 3   # vitesse max en marche arrière
 
-    # Réglages du drift
-    DRIFT_SLIDE = 0.85      # part de la rotation que la vitesse ne suit pas
-    DRIFT_RECOVERY = 0.025  # retour vers l'axe de la voiture (faible = drift long)
-    MAX_DRIFT_ANGLE = 60    # angle max de dérapage sur terrain normal
+    # Réglages de la physique
+    ENGINE_POWER = 1         # puissance du moteur (poussée max = puissance / vitesse)
+    DRAG_COEFF = 0.002       # traînée aérodynamique (proportionnelle à v²)
+    ROLLING_RESISTANCE = 0.01  # résistance au roulement (proportionnelle à v)
+    WHEELBASE = 40           # empattement de la voiture (px)
+    MAX_STEER_ANGLE = 16     # braquage max des roues à l'arrêt (degrés)
+    STEER_FALLOFF = 0.08     # le braquage diminue quand la vitesse augmente
+    GRIP_ACCEL = 0.35        # accélération latérale max que les pneus peuvent encaisser (grip = 1)
+    LATERAL_STIFFNESS = 0.5  # part de la vitesse latérale annulée par les pneus à chaque frame
+    SLIDE_RATIO = 0.85       # le grip chute à 85 % une fois que la voiture glisse
 
     def __init__(self, start_col, start_row):
 
         self.x = start_col * TILE_SIZE + TILE_SIZE // 2
         self.y = start_row * TILE_SIZE + TILE_SIZE // 2
-        self.vx = 0.0                           # vitesse sur x
-        self.vy = 0.0                           # vitesse sur y
-        self.angle = 0.0                        # angle de la voiture en degrés
-        self.drift_angle = 0.0                  # angle utilisé pour l'effet de drift
-        self.current_grip = 1                   # grip du terrain
-        self.current_drift_speed = 10           # vitesse où la voiture peu démarrer
-        self.current_steering = 1               # efficacité du dérapage
-        self.current_speed_multiplier = 1       # multiplicateur de vitesse d'un terrain
-        self.sprite = self.build_sprite()       # crée l'image de la voiture
+        self.vx = 0.0                               # vitesse sur x
+        self.vy = 0.0                               # vitesse sur y
+        self.angle = 0.0                            # angle de la voiture en degrés
+        self.drift_angle = 0.0                      # angle utilisé pour l'effet de drift
+        self.current_grip = 1                       # grip du terrain
+        self.current_steering = 1                   # efficacité du dérapage
+        self.current_speed_multiplier = 1           # multiplicateur de vitesse pour un terrain
+        self.current_acceleration_multiplier = 1    # multiplicateur d'accélération pour un terrain
+        self.sprite = self.build_sprite()           # crée l'image de la voiture
 
     def accelerate(self) -> None:
         """Fait accélérer la voiture dans la direction vers laquelle elle est orientée.
@@ -41,8 +46,15 @@ class Car(ABC):
         radians = math.radians(self.angle)
 
         # Applique une accélération selon l'orientation de la voiture.
-        self.vx += math.sin(radians) * self.ACCELERATION
-        self.vy -= math.cos(radians) * self.ACCELERATION
+        forward = self.forward_speed()
+        max_force = self.ACCELERATION * self.current_acceleration_multiplier
+
+        # Limite la puissance du moteur (F = P / v), et ne dépasse jamais plus que ce que l'adhérence permet.
+        power = self.ENGINE_POWER * self.current_speed_multiplier
+        engine_force = min(max_force , power / max(abs(forward), 1), self.GRIP_ACCEL * max(0.05, self.current_grip))
+
+        self.vx += math.sin(radians) * engine_force
+        self.vy -= math.cos(radians) * engine_force
 
     def brake(self) -> None:
         """Fait reculer la voiture jusqu'à une vitesse maximale en marche arrière. Le freinage est influencé par l'adhérence du terrain.
@@ -73,6 +85,12 @@ class Car(ABC):
     def is_drifting(self) -> bool:
         return abs(self.drift_angle) > 8
 
+    def steering_rotation(self, speed) -> float:
+        """Calcule la rotation (en degrés) de la voiture sur une frame avec le modèle bicyclette : v * tan(braquage) / empattement.
+        """
+        steer = math.radians(self.MAX_STEER_ANGLE / (1 + self.STEER_FALLOFF * speed)) * self.current_steering
+        return math.degrees(abs(self.forward_speed()) * math.tan(steer) / self.WHEELBASE)
+
     def turn_right(self) -> None:
         """Fait tourner la voiture vers la droite.
         """
@@ -84,7 +102,7 @@ class Car(ABC):
             return
 
         # Calcul de l'intensité du braquage en fonction de la vitesse et du steering pour un comportement 'réaliste'.
-        rotation = (self.ROTATION * self.current_steering * (speed / (speed + 1)) / (1 + speed * 0.05))
+        rotation = self.steering_rotation(speed)
 
         # Si la voiture recule, le braquage est inversé.
         if self.forward_speed() < 0:
@@ -94,10 +112,6 @@ class Car(ABC):
         # Rotation normale vers la droite.
         self.angle += rotation
 
-        # À haute vitesse, la voiture entre progressivement en dérapage et le mouvement réel ne suit plus complètement l'orientation du véhicule.
-        if speed > self.current_drift_speed:
-            self.drift_angle -= rotation * self.DRIFT_SLIDE
-
     def turn_left(self) -> None:
         """Fait tourner la voiture vers la gauche.
         """
@@ -105,16 +119,13 @@ class Car(ABC):
         if speed < 0.5:
             return
 
-        rotation = (self.ROTATION * self.current_steering * (speed / (speed + 1)) / (1 + speed * 0.05))
+        rotation = self.steering_rotation(speed)
 
         if self.forward_speed() < 0:
             self.angle += rotation
             return
 
         self.angle -= rotation
-
-        if speed > self.current_drift_speed:
-            self.drift_angle += rotation * self.DRIFT_SLIDE
 
     def update_surface(self, tile) -> None:
         """Récupère les propriétés de la surface en dessous de la voiture.
@@ -123,9 +134,9 @@ class Car(ABC):
             tile (Tile): Surface situé sous la voiture
         """
         self.current_grip = tile.TRACTION
-        self.current_drift_speed = tile.DRIFT_SPEED
         self.current_speed_multiplier = tile.SPEED_MULTIPLIER
         self.current_steering = tile.STEERING
+        self.current_acceleration_multiplier = tile.ACCELERATION_MULTIPLIER
 
     def apply_grip(self) -> None:
         speed = math.hypot(self.vx, self.vy)
@@ -140,21 +151,33 @@ class Car(ABC):
             return
 
         grip = min(self.current_grip, 1)
-        # Si notre vitesse est suffisament grande, le retour à la normale de l'axe de la voiture en dérapage se fait aussi brutalement que le grip est petit.
-        # Sinon le retour à la normale de l'axe de la voiture se fait de manière progressif.
-        if speed > self.current_drift_speed:
-            self.drift_angle *= 1 - self.DRIFT_RECOVERY * max(0.4, grip)
+
+        # Calcule de la vitesse latéral la voiture.
+        radians = math.radians(self.angle)
+        lateral = self.vx * math.cos(radians) + self.vy * math.sin(radians)
+
+        # Correction de l'angle de dérapage de la voiture.
+        correction = self.LATERAL_STIFFNESS * lateral
+
+        # Calcul de la force maximale que les pneus peuvent exercer en fonction de l'adhérence du terrain.
+        max_correction = self.GRIP_ACCEL * max(0.05, grip)
+
+        # Si la force demandée dépasse l'adhérence, les pneus décrochent et la voiture dérape. Une nouvelle correction d'angle est calculé
+        # pour que la voiture se replace moins facilement.
+        if abs(correction) > max_correction:
+            correction = math.copysign(max_correction * self.SLIDE_RATIO, lateral)
+
+        # Pour ne peut pas retirer plus de vitesse latérale qu'il n'y en a et que la voiture n'oscille pas à cause de son signe.
+        correction = math.copysign(min(abs(correction), abs(lateral)), lateral)
+
+        self.vx -= math.cos(radians) * correction
+        self.vy -= math.sin(radians) * correction
+
+        # Calcule l'angle de dérapage correspondant à l'écart entre la direction de la voiture et celle de son mouvement réel.
+        if speed > 0.5:
+            self.drift_angle = math.degrees(math.atan2(lateral - correction, forward))
         else:
-            self.drift_angle *= 1 - grip * 0.3
-
-        # Limite l'angle maximal du dérapage. L'angle max dépend du grip.
-        limit = min(80, self.MAX_DRIFT_ANGLE * (2 - grip))
-        self.drift_angle = max(-limit, min(limit, self.drift_angle))
-
-        # La voiture va dans sa direction + la direction du drift.
-        radians = math.radians(self.angle + self.drift_angle)
-        self.vx = math.sin(radians) * speed
-        self.vy = -math.cos(radians) * speed
+            self.drift_angle = 0.0
 
     def update_position(self) -> None:
         """Mets à jour la position de la voiture en prenant en compte le frottement de l'air, du ralentissement du terrain
@@ -162,8 +185,14 @@ class Car(ABC):
         """
         self.apply_grip()
 
-        self.vx *= AIR_FRICTION * self.current_speed_multiplier
-        self.vy *= AIR_FRICTION * self.current_speed_multiplier
+        speed = math.hypot(self.vx, self.vy)
+        # Calcule de la force de résistance de la voiture.
+        drag = self.DRAG_COEFF * speed**2 + self.ROLLING_RESISTANCE * max(0.3, min(self.current_grip, 1)) * speed
+    
+        if speed > 0:
+            drag = min(drag, speed)
+            self.vx -= (self.vx / speed) * drag
+            self.vy -= (self.vy / speed) * drag
 
         self.x += self.vx
         self.y += self.vy

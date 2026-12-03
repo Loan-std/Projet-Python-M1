@@ -12,9 +12,19 @@ class Kart(Car):
         pygame.Surface: Retourne le sprite de la voiture.
     """
 
-    ACCELERATION = 0.18
-    BRAKING = 0.17
-    ROTATION = 2.5
+    ACCELERATION = 0.095
+    BRAKING = 0.045
+    MAX_REVERSE_SPEED = 1.55
+
+    ENGINE_POWER = 0.233
+    DRAG_COEFF = 0.002
+    ROLLING_RESISTANCE = 0.006
+    WHEELBASE = 25
+    MAX_STEER_ANGLE = 30
+    STEER_FALLOFF = 0.16
+    GRIP_ACCEL = 0.1
+    LATERAL_STIFFNESS = 0.15
+    SLIDE_RATIO = 0.75
 
     def build_sprite(self) -> pygame.Surface:
         """Construit le visuel de la voiture.

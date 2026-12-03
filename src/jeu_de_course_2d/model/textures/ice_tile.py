@@ -7,9 +7,8 @@ class IceTile(Tile):
 
     COLOR = (120, 200, 255)
     BORDER_COLOR = (100, 180, 235)
-    TRACTION = 0.0001
-    DRIFT_SPEED = 1
-
+    TRACTION = 0.1
+    STEERING = 1.5
 
     def get_sprite(self, tile_size: int = TILE_SIZE) -> pygame.Surface:
 
