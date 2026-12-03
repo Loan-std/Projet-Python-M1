@@ -8,3 +8,4 @@ class DirtTile(Tile):
     TRACTION = 0.4
     ACCELERATION_MULTIPLIER = 0.3
     SPEED_MULTIPLIER = 0.6
+    STEERING = 0.8

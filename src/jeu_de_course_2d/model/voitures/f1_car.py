@@ -11,15 +11,15 @@ class FormulaCar(Car):
         pygame.Surface: Retourne le sprite de la voiture.
     """
 
-    ACCELERATION = 0.115
-    BRAKING = 0.11
-    MAX_REVERSE_SPEED = 1.3
+    ACCELERATION = 0.075
+    BRAKING = 0.075
+    MAX_REVERSE_SPEED = 1
 
-    ENGINE_POWER = 0.9
+    ENGINE_POWER = 0.475
     DRAG_COEFF = 0.0015
     ROLLING_RESISTANCE = 0.005
     WHEELBASE = 55
-    MAX_STEER_ANGLE = 20
+    MAX_STEER_ANGLE = 23
     STEER_FALLOFF = 0.16
     GRIP_ACCEL = 0.16
     LATERAL_STIFFNESS = 0.15

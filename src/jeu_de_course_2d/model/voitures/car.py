@@ -16,12 +16,12 @@ class Car(ABC):
 
     # Réglages de la physique
     ENGINE_POWER = 1         # puissance du moteur (poussée max = puissance / vitesse)
-    DRAG_COEFF = 0.002       # traînée aérodynamique (proportionnelle à v²)
-    ROLLING_RESISTANCE = 0.01  # résistance au roulement (proportionnelle à v)
-    WHEELBASE = 40           # empattement de la voiture (px)
-    MAX_STEER_ANGLE = 16     # braquage max des roues à l'arrêt (degrés)
+    DRAG_COEFF = 0.002       # traînée aérodynamique
+    ROLLING_RESISTANCE = 0.01  # résistance au roulement
+    WHEELBASE = 40           # empattement de la voiture
+    MAX_STEER_ANGLE = 30     # braquage max des roues à l'arrêt (degrés)
     STEER_FALLOFF = 0.08     # le braquage diminue quand la vitesse augmente
-    GRIP_ACCEL = 0.35        # accélération latérale max que les pneus peuvent encaisser (grip = 1)
+    GRIP_ACCEL = 0.35        # accélération latérale max que les pneus peuvent encaisser
     LATERAL_STIFFNESS = 0.5  # part de la vitesse latérale annulée par les pneus à chaque frame
     SLIDE_RATIO = 0.85       # le grip chute à 85 % une fois que la voiture glisse
 
@@ -86,7 +86,7 @@ class Car(ABC):
         return abs(self.drift_angle) > 8
 
     def steering_rotation(self, speed) -> float:
-        """Calcule la rotation (en degrés) de la voiture sur une frame avec le modèle bicyclette : v * tan(braquage) / empattement.
+        """Calcule la rotation, en degrés, de la voiture sur une frame avec v * tan(braquage) / empattement.
         """
         steer = math.radians(self.MAX_STEER_ANGLE / (1 + self.STEER_FALLOFF * speed)) * self.current_steering
         return math.degrees(abs(self.forward_speed()) * math.tan(steer) / self.WHEELBASE)
