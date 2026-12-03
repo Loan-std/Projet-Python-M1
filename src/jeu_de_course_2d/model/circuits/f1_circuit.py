@@ -39,6 +39,7 @@ class F1Circuit(CircuitTemplate):
         **{(col, 16): "up" for col in range(1, 6)},
     }
     BOOST_POSITIONS = tuple(BOOST_DIRECTIONS)
+    ITEM_BOX_POSITIONS = ((21,1), (21,3), (21,5),(16,9),(16,11),(16,13)) #case = (colonne, ligne), ici une case sur 2 d'item, tuple car ne change jamais pendant la partie
 
     @property
     def layout(self):

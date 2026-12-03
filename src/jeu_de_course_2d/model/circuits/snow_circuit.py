@@ -39,6 +39,8 @@ class SnowCircuit(CircuitTemplate):
     }
     BOOST_POSITIONS = tuple(BOOST_DIRECTIONS)
 
+    ITEM_BOX_POSITIONS = ((21,1), (21,3), (21,5),(20,18),(20,20),(20,22)) #case = (colonne, ligne), ici une case sur 2 d'item, tuple car ne change jamais pendant la partie (immuable (merci python L3))
+
     @property
     def layout(self):
         return [

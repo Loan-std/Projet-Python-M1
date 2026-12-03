@@ -1,3 +1,4 @@
+import random #hasard
 from constants import GameState, GRID_ROWS, GRID_COLS, TILE_SIZE
 from model.voitures.f1_car import FormulaCar
 from model.circuit import Circuit
@@ -5,6 +6,8 @@ from model.voitures.kart_car import Kart
 from model.circuits.f1_circuit import F1Circuit
 from model.circuits.snow_circuit import SnowCircuit
 from model.effets.effet import Effet
+from model.objets.objet import Objet #classe mere des objet
+from model.objets.champignon import Champignon #un seul pour le moment
 
 from model.textures.void_tile import VoidTile
 
@@ -36,6 +39,7 @@ class GameModel:
         self.checkpoint_angles = getattr(template, "CHECKPOINT_ANGLES", {})
         self.boost_positions = getattr(template, "BOOST_POSITIONS", ())
         self.boost_directions = template.BOOST_DIRECTIONS
+        self.item_box_positions = getattr(template, "ITEM_BOX_POSITIONS") #position des bloc objet du circuit, gettattr cherhce l'attribut ITEM... dans le circuit https://www.w3schools.com/python/ref_func_getattr.asp
         self.checkpoint_lines = template.CHECKPOINT_LINES
         self.checkpoint_line_angles = template.CHECKPOINT_LINE_ANGLES
         self.visited_checkpoints_p1: set[int] = set()
@@ -83,6 +87,13 @@ class GameModel:
             return
         self.objet_detenu[joueur] = None
         objet.utiliser(self, joueur)
+############################################################################################
+    def tirer_objet(self) -> Objet:
+        """Tire un objet au hasard selon les proba"""
+        objet_possible = [Champignon]#la liste des objets parmi laquelle on va tirer au hasard
+        proba = [100]#proba de chaque objet dans l'ordre de objet_possible
+        classe_choisie = random.choices(objet_possible, weights=proba)[0] #choices renvoie une liste donc on fait en gros choices[0] pour prendre le première élément
+        return classe_choisie() #() pour creer l'obj à partir de la classe sinon renvoie la classe elle même
 ############################################################################################
     def ajouter_effet(self, joueur: int, effet: Effet) -> None:
         """Donne un effet à un joueur (1 ou 2)"""
@@ -169,7 +180,10 @@ class GameModel:
             if (current_tile.col, current_tile.row) in self.boost_positions:
                 for _ in range(4):
                     car.accelerate()
-
+            #Bloc d'objet
+            if (current_tile.col, current_tile.row) in self.boost_positions: #la voiture est sur un bloc objet
+                if self.objet_detenu[player_id] is None: #seulement si pas d'objet détenu
+                    self.objet_detenu[player_id] = self.tirer_objet() #on lui fait tirer un objet
         # Vérifie séparément le passage sur la ligne pour chaque joueur.
         for player_id, car, visited_checkpoints in (
             (1, self.car_p1, self.visited_checkpoints_p1),
