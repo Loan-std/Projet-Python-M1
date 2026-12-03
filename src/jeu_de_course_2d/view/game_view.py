@@ -13,6 +13,7 @@ class GameView:
         self.screen = screen
         self.font = pygame.font.SysFont("Arial", 24)
         self.police_grand = pygame.font.SysFont("Arial", 48, bold = True) #https://www.pygame.org/docs/ref/font.html#pygame.font.init, bold = gras, créer la police une seul fois au démarage
+        self.police_hud = pygame.font.SysFont("Arial", 20, bold = True) #nouvelle police plus petite pour le hud en jeu
 
     def draw(self, model: GameModel) -> None:
         """Dessine sur l'écran en fonction de l'état du jeu.
@@ -86,7 +87,27 @@ class GameView:
         rect_consignes.center = (centre_x, y +195) 
         self.screen.blit(consignes, rect_consignes) #pareil qu'avant
         
-
+    def _draw_hud_joueur(self, model: GameModel, joueur: int) -> None:
+        """Affiche une barre en haut de l'écran par joueur pour les tours checkpoint et objets"""
+        if joueur == 1: #joueur 1 à gauche
+            panneau = pygame.Rect(4,2,250,28)#zone du texte (bord gauche, bord haut, largeur, hauteur)
+            case_objet = pygame.Rect(258,2,28,28)
+            checkpoint = model.visited_checkpoints_p1 #checkpoint dékà passé par j1
+        else: #j2 à droite en miroir
+            panneau = pygame.Rect(WINDOW_WIDTH - 254,2,250,28)#collé de l'autre coté même taille
+            case_objet = pygame.Rect(WINDOW_WIDTH - 286, 2,28,28)#case de l'objet j2
+            checkpoint = model.visited_checkpoints_p2 #checkpoint déja passer j2
+        for zone in (panneau, case_objet): #meme style pour les deux zones
+            pygame.draw.rect(self.screen, COLOR_PANEL, zone, border_radius=6)#fond
+            pygame.draw.rect(self.screen,COLOR_PANEL_BORDER,zone,border_radius=6)#bordure
+        objet = model.objet_detenu[joueur]#obj tenu par ce joueur
+        if objet is not None: #seulement si il a un obj
+            icone = objet.faire_icone(24)#l'objet fabrique sa propre image de 24 pixels
+            self.screen.blit(icone,icone.get_rect(center=case_objet.center))
+        texte = self.police_hud.render(
+            f"J{joueur} : {model.completed_laps[joueur]}/{model.required_laps} tours" 
+            f"| C : {len(checkpoint)}/{len(model.checkpoint_lines)}", True, COLOR_TEXT)
+        self.screen.blit(texte, texte.get_rect(center=panneau.center)) #texte centrer dans le panneau
 
     def _draw_racing(self, model: GameModel) -> None:
         """Dessine le circuit du jeu.
@@ -199,24 +220,9 @@ class GameView:
 
             surf, rect = car.get_rotated_sprite()
             self.screen.blit(surf, rect)
-
-        # Affiche le nombre de tours terminés
-        lap_text = self.font.render(
-            f"J1 : {model.completed_laps[1]}/{model.required_laps} tours "
-            f"| C : {len(model.visited_checkpoints_p1)}/{len(model.checkpoint_lines)}"
-            f"    /    J2 : {model.completed_laps[2]}/{model.required_laps} tours "
-            f"| C : {len(model.visited_checkpoints_p2)}/{len(model.checkpoint_lines)}",
-            True,
-            COLOR_TEXT,
-        )
-
-        lap_rect = lap_text.get_rect(topleft=(10, 10))
-        pygame.draw.rect(
-            self.screen,
-            COLOR_BG,
-            lap_rect.inflate(12, 8),
-        )
-        self.screen.blit(lap_text, lap_rect)
+        #Affiche la barre HUD de chaque joueur 
+        self._draw_hud_joueur(model,1)
+        self._draw_hud_joueur(model,2)
 
         if model.race_finished:
             result = "Egalite !"

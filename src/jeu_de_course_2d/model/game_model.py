@@ -181,7 +181,7 @@ class GameModel:
                 for _ in range(4):
                     car.accelerate()
             #Bloc d'objet
-            if (current_tile.col, current_tile.row) in self.boost_positions: #la voiture est sur un bloc objet
+            if (current_tile.col, current_tile.row) in self.item_box_positions: #la voiture est sur un bloc objet
                 if self.objet_detenu[player_id] is None: #seulement si pas d'objet détenu
                     self.objet_detenu[player_id] = self.tirer_objet() #on lui fait tirer un objet
         # Vérifie séparément le passage sur la ligne pour chaque joueur.
