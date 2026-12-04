@@ -14,6 +14,7 @@ class GameView:
         self.font = pygame.font.SysFont("Arial", 24)
         self.police_grand = pygame.font.SysFont("Arial", 48, bold = True) #https://www.pygame.org/docs/ref/font.html#pygame.font.init, bold = gras, créer la police une seul fois au démarage
         self.police_hud = pygame.font.SysFont("Arial", 20, bold = True) #nouvelle police plus petite pour le hud en jeu
+        self.police_effet = pygame.font.SysFont("Arial", 15) #police encore plus petite pour le nom des effets
 
     def draw(self, model: GameModel) -> None:
         """Dessine sur l'écran en fonction de l'état du jeu.
@@ -108,6 +109,20 @@ class GameView:
             f"J{joueur} : {model.completed_laps[joueur]}/{model.required_laps} tours" 
             f"| C : {len(checkpoint)}/{len(model.checkpoint_lines)}", True, COLOR_TEXT)
         self.screen.blit(texte, texte.get_rect(center=panneau.center)) #texte centrer dans le panneau
+    
+        for numero, effet in enumerate(model.effets_actifs[joueur]): #parcourt les effets actifs du joueur
+            if joueur == 1:
+                x = 290 + numero * 112 #J1 : les effets s'ajoutent vers la droite, après la case de l'objet
+            else:
+                x = WINDOW_WIDTH - 398 - numero * 112 #J2 : les effets s'ajoutent vers la gauche
+            zone_effet = pygame.Rect(x, 2, 108, 28) #petite zone de 108 x 28 pour un effet
+            pygame.draw.rect(self.screen, COLOR_PANEL, zone_effet, border_radius=6) #fond
+            pygame.draw.rect(self.screen, COLOR_PANEL_BORDER, zone_effet, 2, border_radius=6) #bordure
+            nom = self.police_effet.render(effet.NOM, True, COLOR_TEXT) #image du nom de l'effet
+            self.screen.blit(nom, nom.get_rect(center=(zone_effet.centerx, zone_effet.y + 11))) #nom centré en haut de la zone
+            largeur_max = zone_effet.width - 12 #largeur de la barre quand l'effet commence (6 pixels de marge de chaque côté)
+            largeur_barre = int(largeur_max * effet.restant / effet.duree) #la barre rétrécit avec le temps restant
+            pygame.draw.rect(self.screen, COLOR_ACCENT, (zone_effet.x + 6, zone_effet.y + 21, largeur_barre, 4)) #barre jaune de 4 pixels en bas de la zone
 
     def _draw_racing(self, model: GameModel) -> None:
         """Dessine le circuit du jeu.
