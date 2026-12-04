@@ -18,9 +18,3 @@ class Circuit:
         col = int(px // TILE_SIZE)
         row = int(py // TILE_SIZE)
         return self.get_tile(col, row)
-
-    def pixel_width(self) -> int:
-        return self.cols * TILE_SIZE
-
-    def pixel_height(self) -> int:
-        return self.rows * TILE_SIZE

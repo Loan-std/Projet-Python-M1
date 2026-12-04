@@ -23,7 +23,7 @@ class Kart(Car):
     DRAG_COEFF = 0.002          # traînée aérodynamique
     ROLLING_RESISTANCE = 0.006  # résistance au roulement
     WHEELBASE = 25              # empattement de la voiture
-    MAX_STEER_ANGLE = 30        # braquage max des roues à l'arrêt (degrés)
+    MAX_STEER_ANGLE = 26        # braquage max des roues à l'arrêt (degrés)
     STEER_FALLOFF = 0.16        # le braquage diminue quand la vitesse augmente
     GRIP_ACCEL = 0.1            # accélération latérale max que les pneus peuvent encaisser
     LATERAL_STIFFNESS = 0.15    # part de la vitesse latérale annulée par les pneus à chaque frame

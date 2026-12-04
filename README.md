@@ -45,7 +45,7 @@ python src/jeu_de_course_2d/main.py
 
 ## Utilisation de l'intelligence artificielle
 
-Certaines parties de ce projet ont bénéficié de l'utilisation d'outils de type LLM dans le cadre de l'assistance à la programmation ou à la rédaction de documentation.\
+Certaines parties de ce projet ont bénéficié de l'utilisation d'outils de type LLM dans le cadre de l'assistance à la programmation (principalement pour les sprites d'objets et des voitures, l'aide à la physique des véhicules et l'aide au débogage) ou à la rédaction de docstrings.\
 L'ensemble des choix de conception, du développement, des tests et de la validation du projet a néanmoins été réalisé et vérifié par les membres du projet. Les auteurs restent entièrement responsables du contenu du code source ainsi que des documents associés.\
 L'utilisation de l'IA a été effectuée comme outil d'aide à l'apprentissage et au développement, conformément aux consignes pédagogiques de l'UE.
 
