@@ -1,5 +1,8 @@
 import pygame
 from model.voitures.car import Car
+from constants import (
+    CAR_HEIGHT, CAR_WIDTH
+)
 
 
 class Kart(Car):
@@ -12,19 +15,19 @@ class Kart(Car):
         pygame.Surface: Retourne le sprite de la voiture.
     """
 
-    ACCELERATION = 0.0675
-    BRAKING = 0.03
-    MAX_REVERSE_SPEED = 1.25
-
-    ENGINE_POWER = 0.275
-    DRAG_COEFF = 0.002
-    ROLLING_RESISTANCE = 0.006
-    WHEELBASE = 25
-    MAX_STEER_ANGLE = 30
-    STEER_FALLOFF = 0.16
-    GRIP_ACCEL = 0.1
-    LATERAL_STIFFNESS = 0.15
-    SLIDE_RATIO = 0.75
+    # Réglages de la physique de la voiture
+    CAR_ACCELERATION = 0.0675
+    CAR_BRAKING = 0.03
+    MAX_REVERSE_SPEED = 1.25    # vitesse max en marche arrière
+    ENGINE_POWER = 0.275        # puissance du moteur (poussée max = puissance / vitesse)
+    DRAG_COEFF = 0.002          # traînée aérodynamique
+    ROLLING_RESISTANCE = 0.006  # résistance au roulement
+    WHEELBASE = 25              # empattement de la voiture
+    MAX_STEER_ANGLE = 30        # braquage max des roues à l'arrêt (degrés)
+    STEER_FALLOFF = 0.16        # le braquage diminue quand la vitesse augmente
+    GRIP_ACCEL = 0.1            # accélération latérale max que les pneus peuvent encaisser
+    LATERAL_STIFFNESS = 0.15    # part de la vitesse latérale annulée par les pneus à chaque frame
+    SLIDE_RATIO = 0.75          # le grip chute à 85 % une fois que la voiture glisse
 
     def build_sprite(self) -> pygame.Surface:
         """Construit le visuel de la voiture.
@@ -32,7 +35,7 @@ class Kart(Car):
         Returns:
             pygame.Surface: Retourne le sprite de la voiture.
         """
-        surf = pygame.Surface((32, 48), pygame.SRCALPHA)
+        surf = pygame.Surface((CAR_WIDTH, CAR_HEIGHT), pygame.SRCALPHA)
 
         red = (220, 40, 40)
         dark_red = (160, 20, 20)

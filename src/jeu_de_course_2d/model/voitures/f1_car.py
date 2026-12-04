@@ -1,8 +1,11 @@
 import pygame
 from model.voitures.car import Car
+from constants import (
+    CAR_HEIGHT, CAR_WIDTH
+)
 
 class FormulaCar(Car):
-    """Voiture style Formule 1. Elle accélère vite, braque plus difficilement mais drift plus facilement et est donc pas très maniable.
+    """Voiture style Formule 1. Elle accélère vite, braque plus difficilement mais drift plus facilement et n'est donc pas très maniable.
 
     Args:
         Car (Car): Reprend les comportements de base d'une voiture
@@ -11,10 +14,9 @@ class FormulaCar(Car):
         pygame.Surface: Retourne le sprite de la voiture.
     """
 
-    ACCELERATION = 0.075
-    BRAKING = 0.075
+    CAR_ACCELERATION = 0.075
+    CAR_BRAKING = 0.075
     MAX_REVERSE_SPEED = 1
-
     ENGINE_POWER = 0.475
     DRAG_COEFF = 0.0015
     ROLLING_RESISTANCE = 0.005
@@ -31,7 +33,7 @@ class FormulaCar(Car):
         Returns:
             pygame.Surface: Retourne le sprite de la voiture.
         """
-        surf = pygame.Surface((32, 64), pygame.SRCALPHA)
+        surf = pygame.Surface((CAR_WIDTH, CAR_HEIGHT), pygame.SRCALPHA)
 
         red = (220, 0, 0)
         dark_red = (150, 0, 0)

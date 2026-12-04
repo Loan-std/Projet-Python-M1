@@ -1,29 +1,11 @@
 import pygame
 import math
 from abc import ABC, abstractmethod
-from constants import (
-    AIR_FRICTION, CAR_WIDTH, CAR_HEIGHT, TILE_SIZE
-)
-
+from constants import TILE_SIZE
 
 class Car(ABC):
     """Décrit le comportement d'une voiture.
     """
-
-    ACCELERATION = 0.2
-    BRAKING = 0.1
-    MAX_REVERSE_SPEED = 3   # vitesse max en marche arrière
-
-    # Réglages de la physique
-    ENGINE_POWER = 1         # puissance du moteur (poussée max = puissance / vitesse)
-    DRAG_COEFF = 0.002       # traînée aérodynamique
-    ROLLING_RESISTANCE = 0.01  # résistance au roulement
-    WHEELBASE = 40           # empattement de la voiture
-    MAX_STEER_ANGLE = 30     # braquage max des roues à l'arrêt (degrés)
-    STEER_FALLOFF = 0.08     # le braquage diminue quand la vitesse augmente
-    GRIP_ACCEL = 0.35        # accélération latérale max que les pneus peuvent encaisser
-    LATERAL_STIFFNESS = 0.5  # part de la vitesse latérale annulée par les pneus à chaque frame
-    SLIDE_RATIO = 0.85       # le grip chute à 85 % une fois que la voiture glisse
 
     def __init__(self, start_col, start_row):
 
@@ -47,7 +29,7 @@ class Car(ABC):
 
         # Applique une accélération selon l'orientation de la voiture.
         forward = self.forward_speed()
-        max_force = self.ACCELERATION * self.current_acceleration_multiplier
+        max_force = self.CAR_ACCELERATION * self.current_acceleration_multiplier
 
         # Limite la puissance du moteur (F = P / v), et ne dépasse jamais plus que ce que l'adhérence permet.
         power = self.ENGINE_POWER * self.current_speed_multiplier
@@ -66,7 +48,7 @@ class Car(ABC):
         radians = math.radians(self.angle)
 
         # Intensité du freinage. Même sur une surface très glissante, le freinage conserve une efficacité minimale.
-        braking = self.BRAKING * max(0.3, self.current_grip)
+        braking = self.CAR_BRAKING * max(0.3, self.current_grip)
 
         # Applique une accélération inverse à celle utilisée pour avancer.
         self.vx -= math.sin(radians) * braking
@@ -128,7 +110,7 @@ class Car(ABC):
         self.angle -= rotation
 
     def update_surface(self, tile) -> None:
-        """Récupère les propriétés de la surface en dessous de la voiture.
+        """Récupère les propriétés de la surface en dessous la voiture.
 
         Args:
             tile (Tile): Surface situé sous la voiture

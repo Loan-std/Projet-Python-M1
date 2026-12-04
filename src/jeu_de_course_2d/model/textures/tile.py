@@ -13,11 +13,11 @@ class Tile(ABC):
     - une couleur spécifique définie par les classes filles
     """
 
-    COLOR = (0, 0, 0)
-    TRACTION = 1.0
-    SPEED_MULTIPLIER = 1.0
-    ACCELERATION_MULTIPLIER = 1.0
-    STEERING = 1
+    # Réglage des propriétés de terrain
+    TRACTION = 1.0                  # adhérence du terrain
+    SPEED_MULTIPLIER = 1.0          # multiplicateur de vitesse associé au terrain
+    ACCELERATION_MULTIPLIER = 1.0   # multiplicateur d'accélération associé au terrain
+    STEERING = 1                    # capacité du braquage lié au terrain
 
     def __init__(self, col: int, row: int):
         self.col = col

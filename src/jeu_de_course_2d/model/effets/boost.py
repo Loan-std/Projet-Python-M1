@@ -11,4 +11,3 @@ class Boost(Effet):
         """Donne des accélérations supp à chaque image"""
         for _ in range(self.puissance):
                car.accelerate() #methode dans car
-        #
