@@ -227,7 +227,12 @@ class GameView:
             pygame.draw.rect(self.screen,(137,81,41), bloc,2)#pour créer une bordure marron de 2 pixel
             texte = self.font.render("?", True,(245,245,245))#image du texte "?" 
             self.screen.blit(texte, texte.get_rect(center=bloc.center)) #colle ? au centre du bloc
-        # Dessine la voiture
+
+        # Dessine les bananes posées sur la piste
+        for banane in model.bananes: #chaque banane posée
+            icone = banane.faire_icone(24) #même dessin que dans le HUD
+            self.screen.blit(icone, icone.get_rect(center=(banane.x, banane.y))) #centrée sur sa position
+
         for car in (model.car_p1, model.car_p2):
 
             if car is None:

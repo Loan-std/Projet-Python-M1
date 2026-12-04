@@ -1,4 +1,5 @@
 import random #hasard
+import math #pour calculer la distance entre une voiture et une banane
 from constants import GameState, GRID_ROWS, GRID_COLS, TILE_SIZE
 from model.voitures.f1_car import FormulaCar
 from model.circuit import Circuit
@@ -8,6 +9,10 @@ from model.circuits.snow_circuit import SnowCircuit
 from model.effets.effet import Effet
 from model.objets.objet import Objet #classe mere des objet
 from model.objets.champignon import Champignon #un seul pour le moment
+from model.objets.banane import Banane #objet banane
+from model.effets.ralentissement import Ralentissement #effet donné quand on roule sur une banane
+from model.objets.etoile import Etoile #objet étoile
+from model.effets.invinsible import Invincible #pour savoir si un joueur a l'étoile
 
 from model.textures.void_tile import VoidTile
 
@@ -57,6 +62,7 @@ class GameModel:
         self.spawn_car(template.START_POSITIONS[0], template.START_POSITIONS[1])
         self.effets_actifs = {1: [], 2:[]} #dictio avec clé = numéro joueur et valeur = effets en cours
         self.objet_detenu = {1: None, 2: None} #None car par défaut aucun objet détenu
+        self.bananes = [] #bananes posées sur la piste, vide au début de chaque course
 
     def spawn_car(self, start_position_p1: tuple[int, int], start_position_p2: tuple[int, int]) -> None:
         col_p1, row_p1 = start_position_p1
@@ -90,8 +96,8 @@ class GameModel:
 ############################################################################################
     def tirer_objet(self) -> Objet:
         """Tire un objet au hasard selon les proba"""
-        objet_possible = [Champignon]#la liste des objets parmi laquelle on va tirer au hasard
-        proba = [100]#proba de chaque objet dans l'ordre de objet_possible
+        objet_possible = [Champignon, Banane,Etoile]#la liste des objets parmi laquelle on va tirer au hasard
+        proba = [50,35,15]#proba de chaque objet dans l'ordre de objet_possible
         classe_choisie = random.choices(objet_possible, weights=proba)[0] #choices renvoie une liste donc on fait en gros choices[0] pour prendre le première élément
         return classe_choisie() #() pour creer l'obj à partir de la classe sinon renvoie la classe elle même
 ############################################################################################
@@ -103,7 +109,13 @@ class GameModel:
             car = self.car_p2
         effet.debut(car)
         self.effets_actifs[joueur].append(effet)
-
+    def est_invincible(self, joueur: int) -> bool:
+        """Renvoie True si le joueur a un effet Invincible (étoile) actif"""
+        for effet in self.effets_actifs[joueur]: #parcourt les effets en cours du joueur
+            if isinstance(effet, Invincible): #cet effet est-il un Invincible ?
+                return True #oui on a trouve, on s'arrete tout de suite
+        return False #on a tout parcouru sans trouver pas invincible
+    
     def appliquer_effet(self, joueur:int, car) -> None:
         """Fait agir les effet d'un joueur pendant une image et retire les terminés"""
         encore_actifs = []
@@ -184,7 +196,15 @@ class GameModel:
             if (current_tile.col, current_tile.row) in self.item_box_positions: #la voiture est sur un bloc objet
                 if self.objet_detenu[player_id] is None: #seulement si pas d'objet détenu
                     self.objet_detenu[player_id] = self.tirer_objet() #on lui fait tirer un objet
-        # Vérifie séparément le passage sur la ligne pour chaque joueur.
+
+            # Banane
+            for banane in self.bananes:
+                if math.hypot(car.x - banane.x, car.y - banane.y) < 20:
+                    self.bananes.remove(banane) #la banane disparaît dans tous les cas
+                    if not self.est_invincible(player_id): #seulement si le joueur n'a pas l'étoile
+                        self.ajouter_effet(player_id, Ralentissement())
+                    break
+        
         for player_id, car, visited_checkpoints in (
             (1, self.car_p1, self.visited_checkpoints_p1),
             (2, self.car_p2, self.visited_checkpoints_p2),
